@@ -1,17 +1,17 @@
 /* estetica.css: retoques visuales del trabajo (se aplica después de plantilla.css y my_estilos.css)
-   Paleta: azul marino (títulos y barra), naranja (acento, el mismo de las líneas de media de los gráficos)
-   y verde (España en los gráficos). Para cambiar un color basta con tocarlo en :root. */
+   Paleta: verde petróleo (títulos y barra), terracota (acento y España en los gráficos)
+   y fondo crema. Para cambiar un color basta con tocarlo en :root. */
 
-@import url("https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=Source+Serif+4:wght@500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap");
 
 :root {
-  --marino:  #1f3a5f;
-  --naranja: #e67e22;
-  --verde:   #2e8b57;
-  --papel:   #fafaf7;
-  --tinta:   #26303b;
-  --gris:    #6b7785;
-  --linea:   #d9dde2;
+  --petroleo: #2f5d62;
+  --terracota: #c8553d;
+  --ocre:     #e0b15c;
+  --papel:    #fbf8f3;
+  --tinta:    #2b2b2b;
+  --gris:     #6f6a63;
+  --linea:    #e4ddd2;
 }
 
 /* ---- Texto base ---- */
@@ -20,34 +20,47 @@ body {
   color: var(--tinta);
   background-color: var(--papel);
   font-size: 1.05rem;
-  line-height: 1.65;
+  line-height: 1.7;
 }
 p, ul, ol {
   text-align: justify;
   hyphens: auto;                 /* con lang: es evita huecos grandes al justificar */
   -webkit-hyphens: auto;
 }
-a { color: var(--marino); text-underline-offset: 2px; }
-a:hover { color: var(--naranja); }
+a { color: var(--terracota); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { color: var(--petroleo); }
+::selection { background: #f6d9cf; }
 
 /* ---- Títulos ---- */
 h1, h2, h3, h4, .title {
-  font-family: "Source Serif 4", Georgia, serif;
-  color: var(--marino);
+  font-family: "Fraunces", Georgia, serif;
+  color: var(--petroleo);
   letter-spacing: -0.01em;
 }
 h2 {
-  margin-top: 2.2rem;
-  padding-bottom: 0.3rem;
-  border-bottom: 2px solid var(--naranja);   /* mismo naranja que en my_estilos.css */
+  margin-top: 2.4rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--linea);
+  position: relative;
 }
-h3 { margin-top: 1.6rem; font-weight: 600; }
+h2::after {                      /* trazo corto terracota bajo cada ## */
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 3.5rem;
+  height: 3px;
+  background: var(--terracota);
+  border-radius: 2px;
+}
+h3 { margin-top: 1.7rem; font-weight: 600; }
+h4 { font-size: 1.05rem; color: var(--gris); }
 
 /* ---- Cabecera del trabajo (title-block-banner: true) ---- */
 #title-block-header.quarto-title-block.default .quarto-title-banner {
-  background: var(--marino);
+  background: linear-gradient(135deg, #2f5d62 0%, #24474b 100%);
   color: #fff;
-  border-bottom: 4px solid var(--naranja);
+  border-bottom: 4px solid var(--terracota);
 }
 .quarto-title-banner .title,
 .quarto-title-banner .subtitle,
@@ -56,26 +69,40 @@ h3 { margin-top: 1.6rem; font-weight: 600; }
 }
 .quarto-title-banner .description { opacity: 0.85; font-size: 1.05rem; }
 
+/* ---- Resumen destacado como tarjeta ---- */
+section#resumen {
+  background: #fff;
+  border: 1px solid var(--linea);
+  border-left: 4px solid var(--terracota);
+  border-radius: 8px;
+  padding: 0.4rem 1.4rem 0.6rem;
+  margin-top: 1.5rem;
+}
+section#resumen h2 { margin-top: 0.8rem; border-bottom: none; }
+section#resumen h2::after { display: none; }
+
 /* ---- Barra de navegación y pie ---- */
 .navbar {
-  background-color: var(--marino) !important;
-  border-bottom: 3px solid var(--naranja);
+  background-color: var(--petroleo) !important;
+  border-bottom: 3px solid var(--terracota);
 }
-.navbar .nav-link:hover { color: var(--naranja) !important; }
+.navbar .nav-link:hover { color: var(--ocre) !important; }
 .nav-footer { color: var(--gris); font-size: 0.9rem; border-top: 1px solid var(--linea); }
 
 /* ---- Índice lateral ---- */
 #TOC .active, #TOC .active:hover {
-  color: var(--marino);
+  color: var(--terracota);
   font-weight: 600;
-  border-left-color: var(--naranja);
+  border-left-color: var(--terracota);
 }
 
 /* ---- Gráficos y pies de figura ---- */
 figure, .quarto-figure { margin: 1.8rem 0; }
 figure img, .quarto-figure img, .cell-output-display img {
-  border-radius: 6px;
-  box-shadow: 0 1px 6px rgba(31, 58, 95, 0.12);
+  border-radius: 8px;
+  background: #fff;
+  padding: 6px;
+  box-shadow: 0 2px 10px rgba(47, 93, 98, 0.10);
 }
 figcaption, .figure-caption {
   color: var(--gris);
@@ -84,45 +111,60 @@ figcaption, .figure-caption {
   text-align: center;
 }
 
-/* ---- Tablas (knitr::kable, gt...) ---- */
+/* ---- Tablas (knitr::kable) ---- */
 table {
   width: auto;
   margin: 1.2rem auto;
-  border-top: 2px solid var(--marino);
-  border-bottom: 2px solid var(--marino);
+  background: #fff;
+  border-top: 2px solid var(--petroleo);
+  border-bottom: 2px solid var(--petroleo);
   font-variant-numeric: tabular-nums;     /* cifras alineadas */
 }
 thead th {
-  color: var(--marino);
-  border-bottom: 1px solid var(--marino) !important;
+  color: var(--petroleo);
+  border-bottom: 1px solid var(--petroleo) !important;
   font-weight: 600;
 }
 tbody td { border-top: 1px solid var(--linea); padding: 0.35rem 0.9rem; }
-tbody tr:hover { background-color: #f1ede4; }
+tbody tr:hover { background-color: #f6efe5; }
 
 /* ---- Código (el trabajo lo muestra desplegado) ---- */
 div.sourceCode, pre.sourceCode {
-  border-radius: 6px;
+  border-radius: 8px;
   border: 1px solid var(--linea);
-  background-color: #f4f5f7;
+  background-color: #f3f0ea;
   font-size: 0.85rem;
 }
-code { color: #8a3b12; }                    /* código en línea, discreto */
-.cell-output pre { background-color: #fff; border: 1px solid var(--linea); border-radius: 6px; }
+code { color: #9c3f2c; }                    /* código en línea, en terracota oscuro */
+.cell-output pre { background-color: #fff; border: 1px solid var(--linea); border-radius: 8px; }
 
 /* ---- Callouts y citas ---- */
-.callout { border-radius: 6px; box-shadow: none; }
+.callout { border-radius: 8px; box-shadow: none; }
 blockquote {
-  border-left: 4px solid var(--naranja);
+  border-left: 4px solid var(--terracota);
   color: var(--gris);
   padding-left: 1rem;
 }
 
 /* ---- Foto de la portada (index.qmd) ---- */
-.about-image, .about-entity img { border-radius: 8px; }
+.about-image, .about-entity img { border-radius: 10px; box-shadow: 0 2px 12px rgba(47, 93, 98, 0.15); }
+.about-links .about-link { border-color: var(--petroleo); color: var(--petroleo); }
+.about-links .about-link:hover { background: var(--petroleo); color: #fff; }
 
 /* ---- Móvil: sin justificar (evita huecos en columnas estrechas) ---- */
 @media (max-width: 767px) {
   p, ul, ol { text-align: left; }
   body { font-size: 1rem; }
 }
+
+/* ---- Fondos laterales y apéndice sin bloque blanco ---- */
+#quarto-sidebar, #quarto-margin-sidebar, .sidebar, #quarto-appendix, .quarto-appendix-contents {
+  background-color: transparent !important;
+}
+#quarto-appendix.default { border-top: 1px solid var(--linea); }
+.sidebar nav[role="doc-toc"] ul > li > a.active,
+.sidebar nav[role="doc-toc"] ul > li > ul > li > a.active {
+  color: var(--terracota) !important;
+  border-left-color: var(--terracota) !important;
+}
+.sidebar nav[role="doc-toc"] ul > li > a:hover { color: var(--petroleo) !important; }

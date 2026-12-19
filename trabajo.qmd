@@ -88,16 +88,18 @@ La muestra final tiene `r nrow(paises)` países y el año analizado es `r anyo`.
 #| label: fig-brecha
 #| fig-cap: "Ingreso mediano de los jóvenes (18-24 años) respecto al de los mayores de 65 años, en 2018"
 #| fig-height: 7
-#- la línea naranja es la media simple de los países; España en verde
+#- la línea discontinua es la media simple de los países; España en terracota
 ggplot(paises, aes(x = porc_jovenes, y = fct_reorder(pais, porc_jovenes), fill = geo == "ES")) +
   geom_col() +
   annotate("segment", x = mean(paises$porc_jovenes), xend = mean(paises$porc_jovenes),
-           y = 0, yend = Inf, colour = "orange", linewidth = 1) +
-  scale_fill_manual(values = c("FALSE" = "steelblue", "TRUE" = "green")) +
+           y = 0, yend = Inf, colour = "#e0b15c", linewidth = 1, linetype = "dashed") +
+  scale_fill_manual(values = c("FALSE" = "#2f5d62", "TRUE" = "#c8553d")) +
   labs(title = "¿Cuánto ingresan los jóvenes respecto a los mayores?",
        x = "Ingreso mediano 18-24 / ingreso mediano 65+ (1 = mismo ingreso)", y = NULL,
        caption = "Fuente: Eurostat (ilc_di03)") +
-  theme_minimal() + theme(legend.position = "none")
+  theme_minimal() + theme(legend.position = "none",
+        plot.title = element_text(face = "bold", colour = "#2f5d62"),
+        panel.grid.minor = element_blank())
 ```
 
 En la media de los países de la muestra el ingreso mediano de los jóvenes de 18-24 años es el `r round(mean(paises$porc_jovenes)*100)`% del de los mayores de 65 años (@fig-brecha).
@@ -115,23 +117,27 @@ graf_envej <- paises %>%
   ggplot(aes(x = dependencia, y = fct_reorder(pais, dependencia), fill = geo == "ES")) +
   geom_col() +
   annotate("segment", x = mean(paises$dependencia), xend = mean(paises$dependencia),
-           y = 0, yend = Inf, colour = "orange", linewidth = 1) +
-  scale_fill_manual(values = c("FALSE" = "steelblue", "TRUE" = "green")) +
+           y = 0, yend = Inf, colour = "#e0b15c", linewidth = 1, linetype = "dashed") +
+  scale_fill_manual(values = c("FALSE" = "#2f5d62", "TRUE" = "#c8553d")) +
   labs(title = "Italia es el país más envejecido",
        x = "Mayores de 65 por cada 100 personas de 15-64", y = NULL,
        caption = "Fuente: Eurostat (demo_pjanind)") +
-  theme_minimal() + theme(legend.position = "none")
+  theme_minimal() + theme(legend.position = "none",
+        plot.title = element_text(face = "bold", colour = "#2f5d62"),
+        panel.grid.minor = element_blank())
 
 graf_gast <- paises %>%
   ggplot(aes(x = gastopen, y = fct_reorder(pais, gastopen), fill = geo == "ES")) +
   geom_col() +
   annotate("segment", x = mean(paises$gastopen), xend = mean(paises$gastopen),
-           y = 0, yend = Inf, colour = "orange", linewidth = 1) +
-  scale_fill_manual(values = c("FALSE" = "steelblue", "TRUE" = "green")) +
+           y = 0, yend = Inf, colour = "#e0b15c", linewidth = 1, linetype = "dashed") +
+  scale_fill_manual(values = c("FALSE" = "#2f5d62", "TRUE" = "#c8553d")) +
   labs(title = "Grecia es el que más gasta en pensiones",
        x = "Gasto en pensiones (% del PIB)", y = NULL,
        caption = "Fuente: Eurostat (spr_exp_pens)") +
-  theme_minimal() + theme(legend.position = "none")
+  theme_minimal() + theme(legend.position = "none",
+        plot.title = element_text(face = "bold", colour = "#2f5d62"),
+        panel.grid.minor = element_blank())
 
 graf_envej + graf_gast
 ```
@@ -161,19 +167,21 @@ reg2 <- lm(gastopen ~ dependencia + porc_jovenes, data = paises)
 
 paises %>%
   ggplot(aes(x = dependencia, y = gastopen)) +
-  geom_smooth(method = "lm", colour = "steelblue", fill = "lightblue") +
+  geom_smooth(method = "lm", colour = "#2f5d62", fill = "#d6e4e1") +
   geom_point(aes(colour = geo == "ES", size = geo == "ES")) +
   geom_text(aes(label = geo, colour = geo == "ES"), vjust = -0.7, size = 3) +
-  scale_colour_manual(values = c("FALSE" = "steelblue", "TRUE" = "red")) +
+  scale_colour_manual(values = c("FALSE" = "#2f5d62", "TRUE" = "#c8553d")) +
   scale_size_manual(values = c("FALSE" = 2, "TRUE" = 4)) +
   labs(title = "Comparación entre envejecimiento y gasto en pensiones",
        x = "Mayores de 65 por cada 100 personas de 15-64", y = "Gasto en pensiones (% del PIB)",
        caption = "Fuente: Eurostat (demo_pjanind y spr_exp_pens)") +
-  theme_minimal() + theme(legend.position = "none")
+  theme_minimal() + theme(legend.position = "none",
+        plot.title = element_text(face = "bold", colour = "#2f5d62"),
+        panel.grid.minor = element_blank())
 ```
 
 En el @fig-regresion se ve una relación positiva, aunque con bastante dispersión: hay países con un envejecimiento parecido y un gasto muy distinto.
-España (en rojo) está algo por encima de la recta, es decir, gasta algo más de lo que correspondería a su nivel de envejecimiento.
+España (en terracota) está algo por encima de la recta, es decir, gasta algo más de lo que correspondería a su nivel de envejecimiento.
 
 #### Modelo 1 (solo dependencia)
 
