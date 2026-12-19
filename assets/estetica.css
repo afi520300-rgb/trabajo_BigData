@@ -1,0 +1,128 @@
+/* estetica.css: retoques visuales del trabajo (se aplica después de plantilla.css y my_estilos.css)
+   Paleta: azul marino (títulos y barra), naranja (acento, el mismo de las líneas de media de los gráficos)
+   y verde (España en los gráficos). Para cambiar un color basta con tocarlo en :root. */
+
+@import url("https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=Source+Serif+4:wght@500;600;700&display=swap");
+
+:root {
+  --marino:  #1f3a5f;
+  --naranja: #e67e22;
+  --verde:   #2e8b57;
+  --papel:   #fafaf7;
+  --tinta:   #26303b;
+  --gris:    #6b7785;
+  --linea:   #d9dde2;
+}
+
+/* ---- Texto base ---- */
+body {
+  font-family: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  color: var(--tinta);
+  background-color: var(--papel);
+  font-size: 1.05rem;
+  line-height: 1.65;
+}
+p, ul, ol {
+  text-align: justify;
+  hyphens: auto;                 /* con lang: es evita huecos grandes al justificar */
+  -webkit-hyphens: auto;
+}
+a { color: var(--marino); text-underline-offset: 2px; }
+a:hover { color: var(--naranja); }
+
+/* ---- Títulos ---- */
+h1, h2, h3, h4, .title {
+  font-family: "Source Serif 4", Georgia, serif;
+  color: var(--marino);
+  letter-spacing: -0.01em;
+}
+h2 {
+  margin-top: 2.2rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 2px solid var(--naranja);   /* mismo naranja que en my_estilos.css */
+}
+h3 { margin-top: 1.6rem; font-weight: 600; }
+
+/* ---- Cabecera del trabajo (title-block-banner: true) ---- */
+#title-block-header.quarto-title-block.default .quarto-title-banner {
+  background: var(--marino);
+  color: #fff;
+  border-bottom: 4px solid var(--naranja);
+}
+.quarto-title-banner .title,
+.quarto-title-banner .subtitle,
+.quarto-title-banner .description {
+  color: #fff;
+}
+.quarto-title-banner .description { opacity: 0.85; font-size: 1.05rem; }
+
+/* ---- Barra de navegación y pie ---- */
+.navbar {
+  background-color: var(--marino) !important;
+  border-bottom: 3px solid var(--naranja);
+}
+.navbar .nav-link:hover { color: var(--naranja) !important; }
+.nav-footer { color: var(--gris); font-size: 0.9rem; border-top: 1px solid var(--linea); }
+
+/* ---- Índice lateral ---- */
+#TOC .active, #TOC .active:hover {
+  color: var(--marino);
+  font-weight: 600;
+  border-left-color: var(--naranja);
+}
+
+/* ---- Gráficos y pies de figura ---- */
+figure, .quarto-figure { margin: 1.8rem 0; }
+figure img, .quarto-figure img, .cell-output-display img {
+  border-radius: 6px;
+  box-shadow: 0 1px 6px rgba(31, 58, 95, 0.12);
+}
+figcaption, .figure-caption {
+  color: var(--gris);
+  font-size: 0.9rem;
+  font-style: italic;
+  text-align: center;
+}
+
+/* ---- Tablas (knitr::kable, gt...) ---- */
+table {
+  width: auto;
+  margin: 1.2rem auto;
+  border-top: 2px solid var(--marino);
+  border-bottom: 2px solid var(--marino);
+  font-variant-numeric: tabular-nums;     /* cifras alineadas */
+}
+thead th {
+  color: var(--marino);
+  border-bottom: 1px solid var(--marino) !important;
+  font-weight: 600;
+}
+tbody td { border-top: 1px solid var(--linea); padding: 0.35rem 0.9rem; }
+tbody tr:hover { background-color: #f1ede4; }
+
+/* ---- Código (el trabajo lo muestra desplegado) ---- */
+div.sourceCode, pre.sourceCode {
+  border-radius: 6px;
+  border: 1px solid var(--linea);
+  background-color: #f4f5f7;
+  font-size: 0.85rem;
+}
+code { color: #8a3b12; }                    /* código en línea, discreto */
+.cell-output pre { background-color: #fff; border: 1px solid var(--linea); border-radius: 6px; }
+
+/* ---- Callouts y citas ---- */
+.callout { border-radius: 6px; box-shadow: none; }
+blockquote {
+  border-left: 4px solid var(--naranja);
+  color: var(--gris);
+  padding-left: 1rem;
+}
+
+/* ---- Foto de la portada (index.qmd) ---- */
+.about-image, .about-entity img { border-radius: 8px; }
+
+/* ---- Móvil: sin justificar (evita huecos en columnas estrechas) ---- */
+@media (max-width: 767px) {
+  p, ul, ol { text-align: left; }
+  body { font-size: 1rem; }
+}

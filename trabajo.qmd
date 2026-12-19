@@ -1,0 +1,255 @@
+---
+title: "Envejecimiento y gasto en pensiones en Europa"
+description: |
+  Análisis de dependencia de mayores, diferencia entre ingresos de jóvenes y mayores y gasto en pensiones en los países europeos, con los datos de Eurostat.
+author:
+  - name: Álvaro Fernández Ibáñez
+    affiliation: Universitat de València
+date: 2026-12-19
+title-block-banner: true
+toc-location: left
+editor:
+  markdown:
+    wrap: sentence
+---
+
+## Resumen
+
+En este trabajo se compara el envejecimiento, el gasto en pensiones y los ingresos de jóvenes y mayores en 35 países europeos con datos de Eurostat para 2018.
+Se responden cuatro preguntas: cuánto ingresan los jóvenes respecto a los mayores, qué países están más envejecidos y cuáles gastan más en pensiones, si los más envejecidos gastan más y cuál es la situación de España respecto a la media europea.
+Los países más envejecidos gastan más en pensiones, aunque el envejecimiento solo explica una parte del gasto.
+España tiene jóvenes con ingresos relativos por debajo de la media y un gasto en pensiones superior a la media de la muestra, aunque muy parecido al de la UE-27.
+
+## Introducción
+
+La población europea es cada vez más longeva y cada vez más envejecida, y uno de los temas más repetidos, sensibles y que más debate genera son las pensiones.
+Este análisis busca ofrecer, a través de datos, una imagen global de la situación de gran parte de las economías europeas.
+
+Las cuatro preguntas que buscamos responder:
+
+1.  ¿Cuál es la distancia entre el ingreso de un joven y el de una persona mayor de 65 años?
+2.  ¿Qué países están más envejecidos y cuáles gastan más en pensiones?
+3.  ¿Gastan más en pensiones los países más envejecidos?
+4.  ¿Cuál es la situación de España respecto a la media europea?
+
+## Datos
+
+Usamos tres tablas de [Eurostat](https://ec.europa.eu/eurostat):
+
+-   [`demo_pjanind`](https://ec.europa.eu/eurostat/databrowser/view/demo_pjanind/default/table): indicadores de estructura de la población. Usamos el ratio de dependencia de mayores (personas de 65 y más años por cada 100 personas de 15 a 64 años) y la edad mediana.
+-   [`spr_exp_pens`](https://ec.europa.eu/eurostat/databrowser/view/spr_exp_pens/default/table): gasto total en pensiones en porcentaje del PIB.
+-   [`ilc_di03`](https://ec.europa.eu/eurostat/databrowser/view/ilc_di03/default/table): ingreso neto equivalente mediano (en euros) por tramo de edad: 18-24, 25-49 y 65 o más años.
+
+Los datos se descargaron con el paquete `eurostat` el 1 de diciembre de 2026 (script `datos/00_descargar_datos.R`) y se guardó una copia en la carpeta `datos/`.
+Nos quedamos con los países (código de 2 letras) y quitamos los agregados.
+Como no todos los países tienen datos en todos los años, unimos las tres tablas, eliminamos las filas con NA y nos quedamos con el año más reciente de los que tienen más países (2018).
+
+```{r}
+#| label: datos
+library(tidyverse)
+library(patchwork)
+
+#- cargamoslos datos descargados con datos/00_descargar_datos.R
+ingresos <- read_csv("datos/ingresos_xedad.csv")
+envej_depend <- read_csv("datos/envejecimiento_dependencia.csv")
+gastop <- read_csv("datos/gasto_pensiones.csv")
+
+#- ratio entre el ingreso mediano de jovenes y adultos y +65
+brecha <- ingresos %>%
+  pivot_wider(names_from = edad, values_from = ingreso) %>%
+  mutate(porc_jovenes = `Y18-24` / Y_GE65, porc_adultos = `Y25-49` / Y_GE65)
+
+#- una columna por cada indicador demografico
+envej_a <- envej_depend %>%
+  pivot_wider(names_from = indicador, values_from = valor) %>%
+  select(year, geo, dependencia = OLDDEP1, edad_media = MEDAGEPOP)
+
+#- unimos las tres tablas
+df_full <- brecha %>%
+  inner_join(envej_a, by = c("geo", "year")) %>%
+  inner_join(gastop %>% select(geo, gastopen, year), by = c("geo", "year")) %>%
+  filter(geo != "EU27_2020") %>%
+  drop_na()
+
+#- no todos los países tienen datos en todos los años
+#- nos quedamos con 2018
+anyo <- df_full %>% count(year) %>% filter(n == max(n)) %>% pull(year) %>% max()
+
+paises <- df_full %>% filter(year == anyo)
+```
+
+La muestra final tiene `r nrow(paises)` países y el año analizado es `r anyo`.
+
+## Resultados
+
+### ¿Cuánto ingresan los jóvenes respecto a los mayores?
+
+```{r}
+#| label: fig-brecha
+#| fig-cap: "Ingreso mediano de los jóvenes (18-24 años) respecto al de los mayores de 65 años, en 2018"
+#| fig-height: 7
+#- la línea naranja es la media simple de los países; España en verde
+ggplot(paises, aes(x = porc_jovenes, y = fct_reorder(pais, porc_jovenes), fill = geo == "ES")) +
+  geom_col() +
+  annotate("segment", x = mean(paises$porc_jovenes), xend = mean(paises$porc_jovenes),
+           y = 0, yend = Inf, colour = "orange", linewidth = 1) +
+  scale_fill_manual(values = c("FALSE" = "steelblue", "TRUE" = "green")) +
+  labs(title = "¿Cuánto ingresan los jóvenes respecto a los mayores?",
+       x = "Ingreso mediano 18-24 / ingreso mediano 65+ (1 = mismo ingreso)", y = NULL,
+       caption = "Fuente: Eurostat (ilc_di03)") +
+  theme_minimal() + theme(legend.position = "none")
+```
+
+En la media de los países de la muestra el ingreso mediano de los jóvenes de 18-24 años es el `r round(mean(paises$porc_jovenes)*100)`% del de los mayores de 65 años (@fig-brecha).
+Los ratios más altos son los de Letonia, Estonia y Lituania (1,61, 1,57 y 1,43): allí los jóvenes ingresan más que los mayores.
+Los más bajos son los de Luxemburgo, Noruega y Grecia (0,72, 0,75 y 0,85).
+
+### ¿Qué países están más envejecidos y cuáles gastan más en pensiones?
+
+```{r}
+#| label: fig-envej-gasto
+#| fig-cap: "Ratio de dependencia de mayores y gasto en pensiones (% del PIB), 2018"
+#| fig-height: 7
+#| fig-width: 10
+graf_envej <- paises %>%
+  ggplot(aes(x = dependencia, y = fct_reorder(pais, dependencia), fill = geo == "ES")) +
+  geom_col() +
+  annotate("segment", x = mean(paises$dependencia), xend = mean(paises$dependencia),
+           y = 0, yend = Inf, colour = "orange", linewidth = 1) +
+  scale_fill_manual(values = c("FALSE" = "steelblue", "TRUE" = "green")) +
+  labs(title = "Italia es el país más envejecido",
+       x = "Mayores de 65 por cada 100 personas de 15-64", y = NULL,
+       caption = "Fuente: Eurostat (demo_pjanind)") +
+  theme_minimal() + theme(legend.position = "none")
+
+graf_gast <- paises %>%
+  ggplot(aes(x = gastopen, y = fct_reorder(pais, gastopen), fill = geo == "ES")) +
+  geom_col() +
+  annotate("segment", x = mean(paises$gastopen), xend = mean(paises$gastopen),
+           y = 0, yend = Inf, colour = "orange", linewidth = 1) +
+  scale_fill_manual(values = c("FALSE" = "steelblue", "TRUE" = "green")) +
+  labs(title = "Grecia es el que más gasta en pensiones",
+       x = "Gasto en pensiones (% del PIB)", y = NULL,
+       caption = "Fuente: Eurostat (spr_exp_pens)") +
+  theme_minimal() + theme(legend.position = "none")
+
+graf_envej + graf_gast
+```
+
+```{r}
+#- países con el valor máximo y mínimo de cada variable
+mas_envej   <- paises %>% slice_max(dependencia, n = 1)
+menos_envej <- paises %>% slice_min(dependencia, n = 1)
+mas_gasto   <- paises %>% slice_max(gastopen, n = 1)
+menos_gasto <- paises %>% slice_min(gastopen, n = 1)
+```
+
+El país más envejecido es Italia (`r mas_envej$dependencia` mayores por cada 100 personas en edad de trabajar) y el menos envejecido es Turquía (`r menos_envej$dependencia`); el que más gasta en pensiones es Grecia (`r mas_gasto$gastopen`% del PIB) y el que menos Irlanda (`r menos_gasto$gastopen`%), como se ve en el @fig-envej-gasto.
+Grecia e Italia están entre los valores más altos de las dos variables.
+Pero hay más factores que influyen en el gasto en pensiones, como el diseño del estado de bienestar o el tamaño del PIB, por ejemplo, en Irlanda el PIB (per cápita) es muy alto, por lo que el gasto en pensiones pesa menos medido en porcentaje del PIB.
+
+### ¿Gastan más en pensiones los países envejecidos?
+
+Se estiman dos regresiones lineales del gasto en pensiones sobre el ratio de dependencia de mayores; en la segunda se añade el ratio de ingresos entre jóvenes y mayores.
+
+```{r}
+#| label: fig-regresion
+#| fig-cap: "Relación entre dependencia de mayores y gasto en pensiones, 2018"
+#- modelos: 1) solo dependencia; 2) dependencia + ratio de ingresos jóvenes/mayores
+reg1 <- lm(gastopen ~ dependencia, data = paises)
+reg2 <- lm(gastopen ~ dependencia + porc_jovenes, data = paises)
+
+paises %>%
+  ggplot(aes(x = dependencia, y = gastopen)) +
+  geom_smooth(method = "lm", colour = "steelblue", fill = "lightblue") +
+  geom_point(aes(colour = geo == "ES", size = geo == "ES")) +
+  geom_text(aes(label = geo, colour = geo == "ES"), vjust = -0.7, size = 3) +
+  scale_colour_manual(values = c("FALSE" = "steelblue", "TRUE" = "red")) +
+  scale_size_manual(values = c("FALSE" = 2, "TRUE" = 4)) +
+  labs(title = "Comparación entre envejecimiento y gasto en pensiones",
+       x = "Mayores de 65 por cada 100 personas de 15-64", y = "Gasto en pensiones (% del PIB)",
+       caption = "Fuente: Eurostat (demo_pjanind y spr_exp_pens)") +
+  theme_minimal() + theme(legend.position = "none")
+```
+
+En el @fig-regresion se ve una relación positiva, aunque con bastante dispersión: hay países con un envejecimiento parecido y un gasto muy distinto.
+España (en rojo) está algo por encima de la recta, es decir, gasta algo más de lo que correspondería a su nivel de envejecimiento.
+
+#### Modelo 1 (solo dependencia)
+
+```{r}
+#| label: tbl-reg1
+#| tbl-cap: "Modelo 1: gasto en pensiones (% PIB) sobre dependencia de mayores. Fuente: Eurostat"
+knitr::kable(summary(reg1)$coefficients, digits = 3)
+```
+
+En el modelo 1 (@tbl-reg1), un punto más en el ratio de dependencia (un mayor de 65 más por cada 100 personas en edad de trabajar) se asocia con `r round(coef(reg1)["dependencia"], 2)` puntos más de gasto en pensiones sobre el PIB; el coeficiente es significativo (p \< 0,001).
+El R² es `r round(summary(reg1)$r.squared, 2)`.
+Es decir, según la regresión los países más envejecidos sí gastan más en pensiones.
+
+#### Modelo 2 (añadiendo el ratio de ingresos)
+
+```{r}
+#| label: tbl-reg2
+#| tbl-cap: "Modelo 2: gasto en pensiones (% PIB) sobre dependencia y ratio de ingresos jóvenes/mayores. Fuente: Eurostat"
+knitr::kable(summary(reg2)$coefficients, digits = 3)
+```
+
+En el modelo 2 (@tbl-reg2) el efecto del envejecimiento se mantiene y el coeficiente del ratio de ingresos es negativo (`r round(coef(reg2)["porc_jovenes"], 1)`) y significativo (p \< 0,001): si el ingreso de los jóvenes respecto al de los mayores sube 0,1, el gasto en pensiones es unos `r round(abs(coef(reg2)["porc_jovenes"]) / 10, 1)` puntos del PIB menor.
+Es decir, donde los jóvenes ingresan más respecto a los mayores, el gasto en pensiones es menor.
+El R² sube a `r round(summary(reg2)$r.squared, 2)`, así que este modelo explica mejor las diferencias entre países.
+
+### ¿Cuál es la situación de España respecto a la media europea?
+
+Comparamos España con la media simple de los `r nrow(paises)` países de la muestra y con el dato agregado de la UE-27 que publica Eurostat.
+
+```{r}
+#| label: tbl-espana
+#| tbl-cap: "España frente a la media de la muestra y la UE-27, 2018. Fuente: Eurostat"
+#- datos de España
+es_pjov   <- paises %>% filter(geo == "ES") %>% pull(porc_jovenes)
+es_depend <- paises %>% filter(geo == "ES") %>% pull(dependencia)
+es_gasto  <- paises %>% filter(geo == "ES") %>% pull(gastopen)
+
+#- dato agregado de la UE-27 (no está en "paises" porque lo quitamos antes)
+ue <- brecha %>%
+  inner_join(envej_a, by = c("geo", "year")) %>%
+  inner_join(gastop %>% select(geo, gastopen, year), by = c("geo", "year")) %>%
+  filter(geo == "EU27_2020", year == anyo)
+
+tabla_es <- tibble(
+  indicador = c("Ingreso joven / ingreso 65+ (%)", "Dependencia de mayores", "Gasto en pensiones (% PIB)"),
+  `España` = c(es_pjov * 100, es_depend, es_gasto),
+  `Media de la muestra` = c(mean(paises$porc_jovenes) * 100, mean(paises$dependencia), mean(paises$gastopen)),
+  `UE-27` = c(ue$porc_jovenes * 100, ue$dependencia, ue$gastopen))
+
+knitr::kable(tabla_es, digits = 1)
+```
+
+En `r anyo` el ingreso mediano de los jóvenes en España equivale al `r round(es_pjov*100)`% del de los mayores de 65 años, frente al `r round(mean(paises$porc_jovenes)*100)`% de media en la muestra y el `r round(ue$porc_jovenes*100)`% de la UE-27 (@tbl-espana).
+En España los jóvenes ingresan menos que los mayores, y la diferencia es mayor que en Europa.
+España tiene una dependencia (`r round(es_depend, 1)`) y un gasto en pensiones (`r round(es_gasto, 1)`% del PIB) por encima de la media simple de la muestra (`r round(mean(paises$dependencia), 1)` y `r round(mean(paises$gastopen), 1)`%), pero frente a la UE-27 está algo menos envejecida (`r round(ue$dependencia, 1)`) y gasta prácticamente lo mismo (`r round(ue$gastopen, 1)`%).
+La diferencia se debe a que la muestra incluye países jóvenes y con poco gasto, como Turquía o Albania.
+
+## Conclusiones
+
+**Brecha de ingresos.** La posición depende del país: en Luxemburgo y Noruega los mayores ingresan claramente más que los jóvenes, mientras que en Estonia y Lituania los jóvenes superan holgadamente a los mayores.
+
+**Envejecimiento y gasto.** Existe una relación positiva, a más envejecimiento, más gasto en pensiones, con ejemplos como Italia y Grecia.
+Sin embargo, el envejecimiento por sí solo explica una parte moderada del gasto (R² = `r round(summary(reg1)$r.squared, 2)`), que sube a `r round(summary(reg2)$r.squared, 2)` al añadir el ratio de ingresos entre jóvenes y mayores: los países donde los jóvenes ingresan relativamente menos gastan más en pensiones.
+
+**España.** Los jóvenes españoles ingresan menos respecto a los mayores que en la media europea, en envejecimiento y gasto en pensiones España está por encima de la media de la muestra, pero muy cerca de la UE-27.
+
+**Límites.** El tramo de jóvenes incluye estudiantes, el ingreso es el ingreso equivalente del hogar (no el salario), los datos son de 2018, no están todos los países europeos y el método es una regresión lineal con pocos países.
+Por eso el análisis muestra relaciones entre las variables, pero **no demuestra causalidad**.
+Con más tiempo, se podría repetir el análisis con datos más recientes y ver cómo evolucionan estas variables en el tiempo.
+
+## Bibliografía
+
+-   Eurostat (2026a). *Population structure indicators at national level* (`demo_pjanind`). <https://ec.europa.eu/eurostat/databrowser/view/demo_pjanind/default/table>. Datos descargados el 1 de diciembre de 2026.
+-   Eurostat (2026b). *Pensions* (`spr_exp_pens`). <https://ec.europa.eu/eurostat/databrowser/view/spr_exp_pens/default/table>. Datos descargados el 1 de diciembre de 2026.
+-   Eurostat (2026c). *Mean and median income by age and sex* (`ilc_di03`). <https://ec.europa.eu/eurostat/databrowser/view/ilc_di03/default/table>. Datos descargados el 1 de diciembre de 2026.
+-   Lahti, L., Huovari, J., Kainu, M. y Biecek, P. (2017). Retrieval and analysis of Eurostat open data with the eurostat package. *The R Journal*, 9(1), 385-392. <https://doi.org/10.32614/RJ-2017-019>
+-   Pedersen, T. L. (2024). *patchwork: The Composer of Plots*. Paquete de R. <https://CRAN.R-project.org/package=patchwork>
+-   Wickham, H. et al. (2019). Welcome to the tidyverse. *Journal of Open Source Software*, 4(43), 1686. <https://doi.org/10.21105/joss.01686>
+-   Uso de IA: se ha utilizado Claude (Anthropic) como apoyo para revisar el código y la redacción del trabajo.

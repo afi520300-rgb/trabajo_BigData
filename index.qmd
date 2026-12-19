@@ -1,0 +1,28 @@
+---
+title: Álvaro Fernández Ibáñez
+image: imagenes/foto_perfil.jpg          #- foto del autor
+about:
+  template: trestles              #- {jolla, trestles, solana, marquee, broadside}
+  image-shape: rectangle          #- {rectangle, rounded, round}
+  image-width: 16em
+  links:
+    - icon: envelope
+      text: e-mail
+      href: "mailto:afi520300@gmail.com"
+    - icon: github
+      text: Github
+      href: "https://github.com/afi520300-rgb"
+toc: false
+code-tools: false
+---
+
+Hola, soy Álvaro, estudiante de 4.º de Economía en la Universitat de València.
+
+Esta web sirve para presentar mi trabajo individual para la asignatura "Programación y manejo de datos en la era del Big Data", optativa de GECO en la Facultad de Economía de la Universitat de València.
+
+La web de la asignatura está [aquí](https://perezp44.github.io/intro-ds-26-27-web/) y los trabajos de mis compañeros de curso pueden verse [aquí](https://perezp44.github.io/intro-ds-26-27-web/05-trabajos-estudiantes.html).
+
+Mi trabajo lleva por título: "Envejecimiento y gasto en pensiones en Europa". El objetivo es ver qué países europeos envejecen más, dónde queda España y si el envejecimiento se relaciona con el gasto en pensiones.
+
+El trabajo puede verse [aquí](trabajo.qmd).
+
