@@ -267,7 +267,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><a href="https://ec.europa.eu/eurostat/databrowser/view/spr_exp_pens/default/table"><code>spr_exp_pens</code></a>: gasto total en pensiones en porcentaje del PIB.</li>
 <li><a href="https://ec.europa.eu/eurostat/databrowser/view/ilc_di03/default/table"><code>ilc_di03</code></a>: ingreso neto equivalente mediano (en euros) por tramo de edad: 18-24, 25-49 y 65 o más años.</li>
 </ul>
-<p>Los datos se descargaron con el paquete <code>eurostat</code> (Lahti et al., 2017) el 1 de diciembre de 2026 (script <code>datos/00_descargar_datos.R</code>) y se guardó una copia en la carpeta <code>datos/</code>. Nos quedamos con los países (código de 2 letras) y quitamos los agregados. Como no todos los países tienen datos en todos los años, unimos las tres tablas, eliminamos las filas con <code>NA</code> y nos quedamos con el año más reciente de los que tienen más países.</p>
+<p>Los datos se descargaron con el paquete <code>eurostat</code> el 1 de diciembre de 2026 (script <code>datos/00_descargar_datos.R</code>) y se guardó una copia en la carpeta <code>datos/</code>. Nos quedamos con los países (código de 2 letras) y quitamos los agregados. Como no todos los países tienen datos en todos los años, unimos las tres tablas, eliminamos las filas con NA y nos quedamos con el año más reciente de los que tienen más países (2018).</p>
 <div class="cell">
 <details open="" class="code-fold">
 <summary>Código</summary>
@@ -1125,9 +1125,9 @@ Tabla&nbsp;3: España frente a la media de la muestra y la UE-27, 2018. Fuente: 
 <span id="cb9-40"><a href="#cb9-40" aria-hidden="true" tabindex="-1"></a><span class="ss">-   </span><span class="co">[</span><span class="ot">`spr_exp_pens`</span><span class="co">](https://ec.europa.eu/eurostat/databrowser/view/spr_exp_pens/default/table)</span>: gasto total en pensiones en porcentaje del PIB.</span>
 <span id="cb9-41"><a href="#cb9-41" aria-hidden="true" tabindex="-1"></a><span class="ss">-   </span><span class="co">[</span><span class="ot">`ilc_di03`</span><span class="co">](https://ec.europa.eu/eurostat/databrowser/view/ilc_di03/default/table)</span>: ingreso neto equivalente mediano (en euros) por tramo de edad: 18-24, 25-49 y 65 o más años.</span>
 <span id="cb9-42"><a href="#cb9-42" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-43"><a href="#cb9-43" aria-hidden="true" tabindex="-1"></a>Los datos se descargaron con el paquete <span class="in">`eurostat`</span> (Lahti et al., 2017) el 1 de diciembre de 2026 (script <span class="in">`datos/00_descargar_datos.R`</span>) y se guardó una copia en la carpeta <span class="in">`datos/`</span>.</span>
+<span id="cb9-43"><a href="#cb9-43" aria-hidden="true" tabindex="-1"></a>Los datos se descargaron con el paquete <span class="in">`eurostat`</span> el 1 de diciembre de 2026 (script <span class="in">`datos/00_descargar_datos.R`</span>) y se guardó una copia en la carpeta <span class="in">`datos/`</span>.</span>
 <span id="cb9-44"><a href="#cb9-44" aria-hidden="true" tabindex="-1"></a>Nos quedamos con los países (código de 2 letras) y quitamos los agregados.</span>
-<span id="cb9-45"><a href="#cb9-45" aria-hidden="true" tabindex="-1"></a>Como no todos los países tienen datos en todos los años, unimos las tres tablas, eliminamos las filas con <span class="in">`NA`</span> y nos quedamos con el año más reciente de los que tienen más países.</span>
+<span id="cb9-45"><a href="#cb9-45" aria-hidden="true" tabindex="-1"></a>Como no todos los países tienen datos en todos los años, unimos las tres tablas, eliminamos las filas con NA y nos quedamos con el año más reciente de los que tienen más países (2018).</span>
 <span id="cb9-46"><a href="#cb9-46" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb9-49"><a href="#cb9-49" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
 <span id="cb9-50"><a href="#cb9-50" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: datos</span></span>
